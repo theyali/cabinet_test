@@ -10,10 +10,13 @@
 import type { Order } from './types'
 import { formatMoney, positions } from './format'
 
-export type Stage = 'received' | 'matching' | 'offer_ready' | 'fulfillment' | 'shipped'
-export type Payment = 'not_issued' | 'unpaid' | 'awaiting' | 'paid'
+/** Stages of the normal flow (shown in the stepper). */
+export type FlowStage = 'received' | 'matching' | 'offer_ready' | 'fulfillment' | 'shipped'
+/** «cancelled» is a terminal state that can interrupt the flow at any stage before shipping. */
+export type Stage = FlowStage | 'cancelled'
+export type Payment = 'not_issued' | 'unpaid' | 'awaiting' | 'paid' | 'void'
 
-export const STAGES: { id: Stage; label: string }[] = [
+export const STAGES: { id: FlowStage; label: string }[] = [
   { id: 'received', label: 'Заявка получена' },
   { id: 'matching', label: 'Подбор товаров' },
   { id: 'offer_ready', label: 'Предложение и счёт' },
@@ -26,6 +29,7 @@ export const PAYMENT_LABEL: Record<Payment, string> = {
   unpaid: 'Ожидает оплаты',
   awaiting: 'Проверяем поступление',
   paid: 'Оплачено',
+  void: 'Счёт аннулирован',
 }
 
 export interface StageCopy {
@@ -83,6 +87,13 @@ export function stageCopy(stage: Stage, payment: Payment, o: Order): StageCopy {
         title: 'Собираем заказ',
         description: `Оплата получена. Комплектуем ${positions(matched)} у поставщиков.`,
         next: etaSummary(o),
+      }
+    case 'cancelled':
+      return {
+        title: 'Заявка отменена',
+        description:
+          'Заявку отменили по вашей просьбе. Счёт аннулирован — оплачивать его не нужно. Состав и цены ниже оставлены для справки.',
+        next: 'Если заявка снова актуальна, напишите менеджеру: восстановим её или подготовим новое предложение с актуальными ценами.',
       }
     case 'shipped':
       return {

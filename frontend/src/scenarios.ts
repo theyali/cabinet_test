@@ -3,13 +3,15 @@
  * Other scenarios are derived from it so reviewers can see how the page changes.
  */
 import type { Order, OrderItem } from './types'
-import type { Payment, Stage } from './statuses'
+import type { FlowStage, Payment, Stage } from './statuses'
 
 export interface Scenario {
   id: string
   label: string
   stage: Stage
   payment: Payment
+  /** For «cancelled»: the stage at which the order was stopped. */
+  cancelledAt?: FlowStage
   /** Items with id above this number are shown as not matched yet. */
   matchedUpTo?: number
   invoice: boolean
@@ -22,6 +24,7 @@ export const SCENARIOS: Scenario[] = [
   { id: 'payment', label: 'Оплата в пути', stage: 'offer_ready', payment: 'awaiting', invoice: true },
   { id: 'fulfillment', label: 'Сборка', stage: 'fulfillment', payment: 'paid', invoice: true },
   { id: 'shipped', label: 'Отгружено', stage: 'shipped', payment: 'paid', invoice: true },
+  { id: 'cancelled', label: 'Отменена', stage: 'cancelled', payment: 'void', cancelledAt: 'offer_ready', invoice: false },
 ]
 
 export const DEFAULT_SCENARIO = 'offer'

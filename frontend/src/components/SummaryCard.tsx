@@ -13,21 +13,25 @@ interface Props {
 export function SummaryCard({ order, stage, payment, secondaryDownload }: Props) {
   const pending = order.totalCount - order.processedCount
   const hasPrices = order.processedCount > 0
+  const cancelled = stage === 'cancelled'
   const final = stage === 'offer_ready' || stage === 'fulfillment' || stage === 'shipped'
 
   return (
     <section className="card summary" aria-labelledby="summary-title">
       <h2 id="summary-title" className="eyebrow">
-        {final ? 'Сумма по счёту' : 'Предварительная сумма'}
+        {cancelled ? 'Сумма предложения' : final ? 'Сумма по счёту' : 'Предварительная сумма'}
       </h2>
 
       {hasPrices ? (
         <>
-          <p className="summary__total">{formatMoney(order.totalKopecks)}</p>
+          <p className={cancelled ? 'summary__total summary__total--void' : 'summary__total'}>
+            {cancelled && <span className="visually-hidden">Не действует: </span>}
+            {formatMoney(order.totalKopecks)}
+          </p>
           <p className="summary__basis">
             за {order.processedCount} из {positions(order.totalCount)}
           </p>
-          {pending > 0 && (
+          {pending > 0 && !cancelled && (
             <p className="summary__note">
               {final
                 ? `${pending === 1 ? 'Одна позиция не вошла' : `${positions(pending)} не вошли`} в счёт: её ещё подбираем. Когда подберём — пришлём отдельное предложение, общая стоимость заказа увеличится.`
@@ -65,7 +69,9 @@ export function SummaryCard({ order, stage, payment, secondaryDownload }: Props)
           <button type="button" className="btn btn--primary" disabled>
             Счёт PDF
           </button>
-          <p className="invoice__meta">Счёт появится, когда предложение будет готово</p>
+          <p className="invoice__meta">
+            {cancelled ? 'Счёт аннулирован вместе с заявкой' : 'Счёт появится, когда предложение будет готово'}
+          </p>
         </div>
       )}
     </section>

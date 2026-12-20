@@ -9,6 +9,9 @@ interface Props {
 }
 
 function pendingText(stage: Stage): { label: string; price: string } {
+  if (stage === 'cancelled') {
+    return { label: 'Подбор остановлен', price: '—' }
+  }
   if (stage === 'fulfillment' || stage === 'shipped') {
     return { label: 'Не вошла в этот счёт — подберём отдельно', price: 'Не входит в счёт' }
   }
@@ -30,6 +33,7 @@ function Row({ item, stage, highlightPending, orderNumber, managerEmail }: RowPr
   const matched = item.status === 'matched'
   const pending = pendingText(stage)
   const animated = stage === 'received' || stage === 'matching' || stage === 'offer_ready'
+  const canAskAnalog = highlightPending && stage !== 'cancelled'
 
   return (
     <tr className={matched ? 'item' : highlightPending ? 'item item--pending' : 'item item--waiting'}>
@@ -54,7 +58,7 @@ function Row({ item, stage, highlightPending, orderNumber, managerEmail }: RowPr
             {pending.label}
           </p>
         )}
-        {!matched && highlightPending && (
+        {!matched && canAskAnalog && (
           <a
             className="item__analog"
             href={`mailto:${managerEmail}?subject=${encodeURIComponent(
@@ -87,7 +91,45 @@ function Row({ item, stage, highlightPending, orderNumber, managerEmail }: RowPr
   )
 }
 
+/** «1, 2, 3, 4, 7» → «1–4, 7». */
+function ranges(ids: number[]): string {
+  const out: string[] = []
+  for (let i = 0; i < ids.length; i++) {
+    let j = i
+    while (j + 1 < ids.length && ids[j + 1] === ids[j] + 1) j++
+    out.push(j > i + 1 ? `${ids[i]}–${ids[j]}` : j === i + 1 ? `${ids[i]}, ${ids[j]}` : `${ids[i]}`)
+    i = j
+  }
+  return out.join(', ')
+}
+
+/** Positions with different lead times will most likely ship in separate batches. */
+function ShipmentPlan({ items }: { items: OrderItem[] }) {
+  const groups = new Map<string, number[]>()
+  for (const i of items) {
+    if (i.status !== 'matched' || !i.shippingEta) continue
+    groups.set(i.shippingEta, [...(groups.get(i.shippingEta) ?? []), i.id])
+  }
+  if (groups.size < 2) return null
+  return (
+    <div className="plan">
+      <p className="plan__title">Скорее всего, отгрузим {groups.size === 2 ? 'двумя' : groups.size} партиями</p>
+      <ul className="plan__list">
+        {[...groups].map(([eta, ids]) => (
+          <li key={eta}>
+            <span className="plan__eta">{shortEta(eta)}</span>
+            <span className="plan__ids">
+              {positions(ids.length)}: №{ranges(ids)}
+            </span>
+          </li>
+        ))}
+      </ul>
+    </div>
+  )
+}
+
 export function ItemsTable({ order, stage, managerEmail }: Props) {
+  const showPlan = stage === 'offer_ready' || stage === 'fulfillment'
   const pending = order.totalCount - order.processedCount
   const pendingIds = order.items
     .filter((i) => i.status !== 'matched')
@@ -107,10 +149,16 @@ export function ItemsTable({ order, stage, managerEmail }: Props) {
           </span>
         </p>
       </header>
-      <p className="items__hint">
-        Для каждой строки показана ваша позиция из заявки и товар поставщика, который мы предлагаем. Названия могут отличаться — по
-        характеристикам это один и тот же товар.
+      <p className="items__legend">
+        <span>
+          <span className="item__tag">Ваша позиция</span> — как в заявке
+        </span>
+        <span>
+          <span className="item__arrow" aria-hidden>↳</span> <strong>предлагаемый товар</strong> — название поставщика может
+          отличаться
+        </span>
       </p>
+      {showPlan && <ShipmentPlan items={order.items} />}
 
       <div className="table-wrap">
         <table className="table">
@@ -132,7 +180,7 @@ export function ItemsTable({ order, stage, managerEmail }: Props) {
                 key={item.id}
                 item={item}
                 stage={stage}
-                highlightPending={order.processedCount > 0}
+                highlightPending={order.processedCount > 0 && stage !== 'cancelled'}
                 orderNumber={order.number}
                 managerEmail={managerEmail}
               />

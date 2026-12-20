@@ -3,13 +3,13 @@
   --surface: #ffffff;
   --text: #16202e;
   --text-2: #4b5768;
-  --text-3: #7a8596;
+  --text-3: #5f6b7c; /* ≥4.5:1 on every background used */
   --border: #e2e7ee;
   --border-strong: #cfd6e0;
   --accent: #2456d3;
   --accent-hover: #1b46b3;
   --accent-soft: #eaf0fd;
-  --success: #17804b;
+  --success: #157544;
   --success-soft: #e6f5ec;
   --warning: #9a5b00;
   --warning-soft: #fff4e0;
