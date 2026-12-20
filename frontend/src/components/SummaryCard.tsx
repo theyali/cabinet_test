@@ -6,10 +6,11 @@ interface Props {
   order: Order
   stage: Stage
   payment: Payment
-  onReportPayment?: () => void
+  /** The status card already shows the main «download» button — keep this one quieter. */
+  secondaryDownload?: boolean
 }
 
-export function SummaryCard({ order, stage, payment, onReportPayment }: Props) {
+export function SummaryCard({ order, stage, payment, secondaryDownload }: Props) {
   const pending = order.totalCount - order.processedCount
   const hasPrices = order.processedCount > 0
   const final = stage === 'offer_ready' || stage === 'fulfillment' || stage === 'shipped'
@@ -47,7 +48,7 @@ export function SummaryCard({ order, stage, payment, onReportPayment }: Props) {
 
       {order.invoice ? (
         <div className="invoice">
-          <a className="btn btn--primary" href={order.invoice.url} download={order.invoice.filename}>
+          <a className={secondaryDownload ? 'btn btn--ghost' : 'btn btn--primary'} href={order.invoice.url} download={order.invoice.filename}>
             <svg aria-hidden width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
               <path d="M12 3v12m0 0l-5-5m5 5l5-5M5 21h14" />
             </svg>
@@ -57,11 +58,6 @@ export function SummaryCard({ order, stage, payment, onReportPayment }: Props) {
             Счёт № {order.invoice.number}
             {payment === 'unpaid' && ' · оплатите по реквизитам в счёте'}
           </p>
-          {payment === 'unpaid' && onReportPayment && (
-            <button type="button" className="btn btn--ghost" onClick={onReportPayment}>
-              Я оплатил счёт
-            </button>
-          )}
           {order.invoice.isTraining && <p className="invoice__training">{order.invoice.note}</p>}
         </div>
       ) : (

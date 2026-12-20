@@ -39,7 +39,7 @@ export interface StageCopy {
 const pendingItems = (o: Order) => o.items.filter((i) => i.status !== 'matched')
 
 function etaSummary(o: Order): string {
-  const etas = [...new Set(o.items.map((i) => i.shippingEta).filter(Boolean))] as string[]
+  const etas = [...new Set(o.items.map((i) => i.shippingEta?.replace(/(\d)\s*-\s*(\d)/g, '$1–$2')).filter(Boolean))] as string[]
   if (etas.length === 0) return 'Срок отгрузки сообщим дополнительно.'
   if (etas.length === 1) return `Срок отгрузки — ${etas[0]}.`
   return `Срок отгрузки зависит от позиции: ${etas.join('; ')}. Сроки указаны у каждой строки.`

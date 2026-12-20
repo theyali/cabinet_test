@@ -258,6 +258,18 @@
 
 /* ---------- Status ---------- */
 
+.status__top {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0 16px;
+}
+.status__updated {
+  font-size: 13px;
+  color: var(--text-3);
+  margin-bottom: 8px;
+}
 .status__title {
   font-size: 26px;
   line-height: 1.25;
@@ -279,6 +291,29 @@
   background: var(--warning-soft);
   border: 1px solid var(--warning-border);
   color: #5c3a00;
+}
+.action-banner__body {
+  flex: 1;
+  min-width: 0;
+}
+.action-banner__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 10px;
+}
+.btn--inline {
+  width: auto;
+  min-height: 40px;
+  margin-top: 0;
+  padding: 8px 16px;
+}
+.action-banner .btn--ghost {
+  background: var(--surface);
+  border-color: var(--warning-border);
+}
+.action-banner .btn--ghost:hover {
+  background: #fffaf0;
 }
 .action-banner__icon {
   flex: none;
@@ -358,6 +393,13 @@
   display: flex;
   flex-direction: column;
   line-height: 1.3;
+}
+.step__date {
+  margin-top: 2px;
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--text-3);
+  font-variant-numeric: tabular-nums;
 }
 .step__hint {
   font-size: 12px;
@@ -484,6 +526,57 @@
 }
 .payer__training {
   margin-top: 8px;
+  font-size: 12px;
+  color: var(--text-3);
+}
+
+/* ---------- Manager ---------- */
+
+.layout__side {
+  display: grid;
+  gap: 20px;
+}
+.manager__person {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+.manager__avatar {
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-weight: 700;
+}
+.manager__name {
+  font-weight: 600;
+}
+.manager__role {
+  font-size: 14px;
+  color: var(--text-2);
+}
+.manager__contacts {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 4px;
+}
+.manager__contacts a {
+  color: var(--accent);
+  text-decoration: none;
+  font-weight: 500;
+}
+.manager__contacts a:hover {
+  text-decoration: underline;
+}
+.manager__hint {
+  margin-top: 10px;
   font-size: 12px;
   color: var(--text-3);
 }
@@ -623,13 +716,20 @@
   white-space: nowrap;
 }
 .item__eta {
-  min-width: 150px;
   font-size: 14px;
   color: var(--text-2);
+  white-space: nowrap;
 }
 .item__no-price {
   font-size: 14px;
   font-style: italic;
+}
+.item--waiting .item__supplier--pending {
+  color: var(--text-2);
+  font-weight: 500;
+}
+.item--waiting .dot {
+  color: var(--accent);
 }
 .item--pending td {
   background: #fffbf3;
@@ -695,6 +795,9 @@
   .payer {
     order: 3;
   }
+  .manager {
+    order: 4;
+  }
 }
 
 /* ---------- Phone ---------- */
@@ -717,6 +820,9 @@
   }
   .payer {
     grid-template-columns: 1fr;
+  }
+  .action-banner__actions .btn--inline {
+    flex: 1 1 100%;
   }
   .payer__list {
     grid-column: 1;
@@ -771,11 +877,22 @@
   .table tfoot {
     display: block;
   }
-  .table tr {
+  .table tbody tr {
     display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 10px 16px;
-    padding: 16px 18px;
+    grid-template-columns: auto auto 1fr;
+    grid-template-areas:
+      'product product product'
+      'qty price sum'
+      'eta eta eta';
+    align-items: baseline;
+    gap: 8px 6px;
+    padding: 14px 18px;
+    border-top: 1px solid var(--border);
+  }
+  .table tfoot tr {
+    display: grid;
+    gap: 8px 16px;
+    padding: 14px 18px;
     border-top: 1px solid var(--border);
   }
   .table td,
@@ -785,12 +902,36 @@
     padding: 0;
     border: 0;
   }
-  .table td[data-label]::before {
-    content: attr(data-label);
-    display: block;
-    font-size: 12px;
+  .item__qty {
+    grid-area: qty;
+    color: var(--text-2);
+  }
+  .item__price {
+    grid-area: price;
+    color: var(--text-2);
+  }
+  .item__price::before {
+    content: '× ';
+  }
+  .item__price--empty {
+    display: none;
+  }
+  .item__sum {
+    grid-area: sum;
+    text-align: right !important;
+    font-size: 16px;
+  }
+  .item__eta {
+    grid-area: eta;
+    white-space: normal;
+    font-size: 13px;
+  }
+  .item__eta::before {
+    content: 'Отгрузка: ';
     color: var(--text-3);
-    margin-bottom: 1px;
+  }
+  .item__eta--empty {
+    display: none;
   }
   .item--pending {
     background: #fffbf3;
@@ -805,18 +946,11 @@
     display: none;
   }
   .item__product {
-    grid-column: 1 / -1;
+    grid-area: product;
     min-width: 0;
-  }
-  .item__price,
-  .item__sum {
-    text-align: left;
   }
   .item__sum {
     font-weight: 700;
-  }
-  .item__eta {
-    min-width: 0;
   }
   .table tfoot tr {
     grid-template-columns: 1fr auto;

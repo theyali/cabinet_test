@@ -2,12 +2,14 @@ import { useEffect, useMemo, useState } from 'react'
 import { loadOrder } from './api'
 import { DemoSwitcher } from './components/DemoSwitcher'
 import { ItemsTable } from './components/ItemsTable'
+import { ManagerCard } from './components/ManagerCard'
 import { PayerCard } from './components/PayerCard'
 import { StatusCard } from './components/StatusCard'
 import { SummaryCard } from './components/SummaryCard'
+import { DEMO_MANAGER, DEMO_PAYMENT_REPORTED_AT, DEMO_STAGE_DATES } from './demo'
 import { positions } from './format'
 import { applyScenario, DEFAULT_SCENARIO, SCENARIOS } from './scenarios'
-import { stageCopy } from './statuses'
+import { STAGES, stageCopy, type Stage } from './statuses'
 import type { Order } from './types'
 import './App.css'
 
@@ -45,6 +47,14 @@ export default function App() {
 
   const scenario = SCENARIOS.find((s) => s.id === scenarioId)!
   const order = useMemo(() => (base ? applyScenario(base, scenario) : null), [base, scenario])
+
+  // Demo timeline: dates of every stage reached so far.
+  const reachedIndex = STAGES.findIndex((s) => s.id === scenario.stage)
+  const stageDates = Object.fromEntries(
+    STAGES.slice(0, reachedIndex + 1).map((s) => [s.id, DEMO_STAGE_DATES[s.id]]),
+  ) as Partial<Record<Stage, string>>
+  const updatedAt = scenario.payment === 'awaiting' ? DEMO_PAYMENT_REPORTED_AT : DEMO_STAGE_DATES[scenario.stage]
+  const needsPayment = scenario.payment === 'unpaid' && order?.invoice != null
 
   useEffect(() => {
     if (order) document.title = `Заявка №${order.number} — кабинет покупателя`
@@ -85,16 +95,26 @@ export default function App() {
                   stage={scenario.stage}
                   copy={stageCopy(scenario.stage, scenario.payment, order)}
                   awaitingPayment={scenario.payment === 'unpaid' || scenario.payment === 'awaiting'}
+                  stageDates={stageDates}
+                  updatedAt={updatedAt}
+                  actions={
+                    needsPayment && order.invoice ? (
+                      <>
+                        <a className="btn btn--primary btn--inline" href={order.invoice.url} download={order.invoice.filename}>
+                          Скачать счёт PDF
+                        </a>
+                        <button type="button" className="btn btn--ghost btn--inline" onClick={() => changeScenario('payment')}>
+                          Я оплатил счёт
+                        </button>
+                      </>
+                    ) : undefined
+                  }
                 />
                 <PayerCard payer={order.payer} invoiceIssued={order.invoice !== null} />
               </div>
               <aside className="layout__side">
-                <SummaryCard
-                  order={order}
-                  stage={scenario.stage}
-                  payment={scenario.payment}
-                  onReportPayment={() => changeScenario('payment')}
-                />
+                <SummaryCard order={order} stage={scenario.stage} payment={scenario.payment} secondaryDownload={needsPayment} />
+                <ManagerCard manager={DEMO_MANAGER} orderNumber={order.number} />
               </aside>
               <div className="layout__full">
                 <ItemsTable order={order} stage={scenario.stage} />

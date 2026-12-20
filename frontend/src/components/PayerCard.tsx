@@ -31,7 +31,7 @@ export function PayerCard({ payer, invoiceIssued }: { payer: Payer; invoiceIssue
       </dl>
       <p className="payer__hint">
         {invoiceIssued
-          ? 'Счёт выставлен на эти реквизиты. Если нужно их изменить — напишите менеджеру до оплаты.'
+          ? 'Счёт выставлен на эти реквизиты. Если нужно их изменить — напишите менеджеру до оплаты — контакты рядом.'
           : 'На эти реквизиты выставим счёт. Если нужно их изменить — напишите менеджеру.'}
       </p>
       {payer.isFictional && <p className="payer__training">{payer.note}</p>}

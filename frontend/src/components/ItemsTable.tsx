@@ -1,4 +1,4 @@
-import { formatMoney, formatQty, positions } from '../format'
+import { formatMoney, formatQty, positions, shortEta } from '../format'
 import type { Stage } from '../statuses'
 import type { Order, OrderItem } from '../types'
 
@@ -17,13 +17,13 @@ function pendingText(stage: Stage): { label: string; price: string } {
   return { label: 'Подбираем у поставщиков', price: 'Цена уточняется' }
 }
 
-function Row({ item, stage }: { item: OrderItem; stage: Stage }) {
+function Row({ item, stage, highlightPending }: { item: OrderItem; stage: Stage; highlightPending: boolean }) {
   const matched = item.status === 'matched'
   const pending = pendingText(stage)
   const animated = stage === 'received' || stage === 'matching' || stage === 'offer_ready'
 
   return (
-    <tr className={matched ? 'item' : 'item item--pending'}>
+    <tr className={matched ? 'item' : highlightPending ? 'item item--pending' : 'item item--waiting'}>
       <td className="item__num" data-label="№">{item.id}</td>
       <td className="item__product">
         <p className="item__client">
@@ -47,7 +47,7 @@ function Row({ item, stage }: { item: OrderItem; stage: Stage }) {
         )}
       </td>
       <td className="item__qty" data-label="Количество">{formatQty(item.quantity, item.unit)}</td>
-      <td className="item__price num" data-label="Цена">
+      <td className={matched ? 'item__price num' : 'item__price item__price--empty num'} data-label="Цена">
         {item.unitPriceKopecks != null ? formatMoney(item.unitPriceKopecks) : <span className="muted">—</span>}
       </td>
       <td className="item__sum num" data-label="Сумма">
@@ -57,8 +57,12 @@ function Row({ item, stage }: { item: OrderItem; stage: Stage }) {
           <span className="muted item__no-price">{pending.price}</span>
         )}
       </td>
-      <td className="item__eta" data-label="Отгрузка">
-        {item.shippingEta ?? <span className="muted">{matched ? 'Уточняется' : '—'}</span>}
+      <td className={item.shippingEta ? 'item__eta' : 'item__eta item__eta--empty'} data-label="Отгрузка">
+        {item.shippingEta ? (
+          <span title={item.shippingEta}>{shortEta(item.shippingEta)}</span>
+        ) : (
+          <span className="muted">{matched ? 'Уточняется' : '—'}</span>
+        )}
       </td>
     </tr>
   )
@@ -99,7 +103,9 @@ export function ItemsTable({ order, stage }: Props) {
           </thead>
           <tbody>
             {order.items.map((item) => (
-              <Row key={item.id} item={item} stage={stage} />
+              // Highlight a lagging position only when others are already matched;
+              // at the very start every row is pending and that is the normal flow.
+              <Row key={item.id} item={item} stage={stage} highlightPending={order.processedCount > 0} />
             ))}
           </tbody>
           <tfoot>

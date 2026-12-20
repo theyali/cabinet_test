@@ -27,3 +27,20 @@ export function plural(n: number, forms: [string, string, string]): string {
 }
 
 export const positions = (n: number) => `${n} ${plural(n, ['позиция', 'позиции', 'позиций'])}`
+
+const dateShort = new Intl.DateTimeFormat('ru-RU', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Moscow' })
+const dateLong = new Intl.DateTimeFormat('ru-RU', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Moscow' })
+
+/** «15 дек., 10:12» — for compact places like the stepper. */
+export const formatDateShort = (iso: string) => dateShort.format(new Date(iso))
+/** «16 декабря в 16:05». */
+export function formatDateLong(iso: string): string {
+  return dateLong.format(new Date(iso)).replace(', ', ' в ')
+}
+
+/** «2-3 рабочих дня после оплаты» → «2–3 раб. дня после оплаты» (keeps the table rows to one line). */
+export function shortEta(eta: string): string {
+  return eta
+    .replace(/(\d)\s*-\s*(\d)/g, '$1–$2')
+    .replace(/рабочих\s+(дня|дней|день)/g, 'раб. $1')
+}
