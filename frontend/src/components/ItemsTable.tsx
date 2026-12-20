@@ -5,6 +5,7 @@ import type { Order, OrderItem } from '../types'
 interface Props {
   order: Order
   stage: Stage
+  managerEmail: string
 }
 
 function pendingText(stage: Stage): { label: string; price: string } {
@@ -17,7 +18,15 @@ function pendingText(stage: Stage): { label: string; price: string } {
   return { label: 'Подбираем у поставщиков', price: 'Цена уточняется' }
 }
 
-function Row({ item, stage, highlightPending }: { item: OrderItem; stage: Stage; highlightPending: boolean }) {
+interface RowProps {
+  item: OrderItem
+  stage: Stage
+  highlightPending: boolean
+  orderNumber: string
+  managerEmail: string
+}
+
+function Row({ item, stage, highlightPending, orderNumber, managerEmail }: RowProps) {
   const matched = item.status === 'matched'
   const pending = pendingText(stage)
   const animated = stage === 'received' || stage === 'matching' || stage === 'offer_ready'
@@ -45,6 +54,16 @@ function Row({ item, stage, highlightPending }: { item: OrderItem; stage: Stage;
             {pending.label}
           </p>
         )}
+        {!matched && highlightPending && (
+          <a
+            className="item__analog"
+            href={`mailto:${managerEmail}?subject=${encodeURIComponent(
+              `Заявка №${orderNumber}, позиция ${item.id}: подойдёт аналог`,
+            )}&body=${encodeURIComponent(`Позиция ${item.id}: ${item.clientName}\nМожно предложить аналог: `)}`}
+          >
+            Подойдёт аналог? Напишите менеджеру
+          </a>
+        )}
       </td>
       <td className="item__qty" data-label="Количество">{formatQty(item.quantity, item.unit)}</td>
       <td className={matched ? 'item__price num' : 'item__price item__price--empty num'} data-label="Цена">
@@ -68,8 +87,12 @@ function Row({ item, stage, highlightPending }: { item: OrderItem; stage: Stage;
   )
 }
 
-export function ItemsTable({ order, stage }: Props) {
+export function ItemsTable({ order, stage, managerEmail }: Props) {
   const pending = order.totalCount - order.processedCount
+  const pendingIds = order.items
+    .filter((i) => i.status !== 'matched')
+    .map((i) => `№${i.id}`)
+    .join(', ')
 
   return (
     <section className="card items" aria-labelledby="items-title">
@@ -105,7 +128,14 @@ export function ItemsTable({ order, stage }: Props) {
             {order.items.map((item) => (
               // Highlight a lagging position only when others are already matched;
               // at the very start every row is pending and that is the normal flow.
-              <Row key={item.id} item={item} stage={stage} highlightPending={order.processedCount > 0} />
+              <Row
+                key={item.id}
+                item={item}
+                stage={stage}
+                highlightPending={order.processedCount > 0}
+                orderNumber={order.number}
+                managerEmail={managerEmail}
+              />
             ))}
           </tbody>
           <tfoot>
@@ -116,7 +146,7 @@ export function ItemsTable({ order, stage }: Props) {
                 ) : (
                   <>
                     Итого по {order.processedCount} {order.processedCount === 1 ? 'подобранной позиции' : 'подобранным позициям'}
-                    {pending > 0 && <span className="muted"> · ещё {positions(pending)} без цены</span>}
+                    {pending > 0 && <span className="muted"> · {pendingIds} не {pending === 1 ? 'входит' : 'входят'} в итог</span>}
                   </>
                 )}
               </td>

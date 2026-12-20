@@ -1,9 +1,11 @@
 import { useEffect, useMemo, useState } from 'react'
 import { loadOrder } from './api'
+import { CopyButton } from './components/CopyButton'
 import { DemoSwitcher } from './components/DemoSwitcher'
 import { ItemsTable } from './components/ItemsTable'
 import { ManagerCard } from './components/ManagerCard'
 import { PayerCard } from './components/PayerCard'
+import { PageSkeleton } from './components/Skeleton'
 import { StatusCard } from './components/StatusCard'
 import { SummaryCard } from './components/SummaryCard'
 import { DEMO_MANAGER, DEMO_PAYMENT_REPORTED_AT, DEMO_STAGE_DATES } from './demo'
@@ -80,12 +82,13 @@ export default function App() {
             Не удалось загрузить заявку. {error}
           </p>
         )}
-        {!order && !error && <p className="loading">Загружаем заявку…</p>}
+        {!order && !error && <PageSkeleton />}
 
         {order && (
           <>
             <div className="page__head">
               <h1>Заявка № {order.number}</h1>
+              <CopyButton text={order.number} label={`Скопировать номер заявки ${order.number}`} />
               <p className="muted">{positions(order.totalCount)} в заявке</p>
             </div>
 
@@ -117,7 +120,7 @@ export default function App() {
                 <ManagerCard manager={DEMO_MANAGER} orderNumber={order.number} />
               </aside>
               <div className="layout__full">
-                <ItemsTable order={order} stage={scenario.stage} />
+                <ItemsTable order={order} stage={scenario.stage} managerEmail={DEMO_MANAGER.email} />
               </div>
             </div>
           </>

@@ -18,6 +18,9 @@
   font-weight: 600;
   color: #fff;
 }
+.demo__label-short {
+  display: none;
+}
 .demo__options {
   display: flex;
   gap: 4px;
@@ -125,6 +128,72 @@
 }
 .error {
   color: #a3241c;
+}
+
+/* ---------- Copy number ---------- */
+
+.copy-btn {
+  align-self: center;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border: 1px solid var(--border-strong);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--text-2);
+  font-size: 13px;
+  cursor: pointer;
+}
+.copy-btn:hover {
+  color: var(--text);
+  border-color: var(--text-3);
+}
+
+/* ---------- Skeleton ---------- */
+
+.sk {
+  display: block;
+  height: 14px;
+  margin-bottom: 14px;
+  border-radius: 6px;
+  background: linear-gradient(90deg, #eceff4 25%, #f5f7fa 50%, #eceff4 75%);
+  background-size: 200% 100%;
+  animation: shimmer 1.4s linear infinite;
+}
+.sk--title {
+  width: 260px;
+  height: 34px;
+  margin: 0;
+}
+.sk--heading {
+  width: 70%;
+  height: 28px;
+}
+.sk--short {
+  width: 30%;
+}
+.sk--mid {
+  width: 55%;
+}
+.sk--block {
+  height: 90px;
+  margin: 24px 0 0;
+}
+.sk--button {
+  height: 46px;
+  margin: 24px 0 0;
+}
+.sk--row {
+  height: 48px;
+}
+.sk--row:last-child {
+  margin-bottom: 0;
+}
+@keyframes shimmer {
+  to {
+    background-position: -200% 0;
+  }
 }
 
 /* ---------- Layout ---------- */
@@ -258,17 +327,10 @@
 
 /* ---------- Status ---------- */
 
-.status__top {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 0 16px;
-}
 .status__updated {
+  margin: -6px 0 14px;
   font-size: 13px;
   color: var(--text-3);
-  margin-bottom: 8px;
 }
 .status__title {
   font-size: 26px;
@@ -712,6 +774,18 @@
   font-weight: 600;
   color: var(--warning);
 }
+.item__analog {
+  display: inline-block;
+  margin-top: 6px;
+  margin-left: 14px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--accent);
+  text-decoration: none;
+}
+.item__analog:hover {
+  text-decoration: underline;
+}
 .item__qty {
   white-space: nowrap;
 }
@@ -832,8 +906,11 @@
   .demo__inner {
     padding: 8px 12px;
   }
-  .demo__label {
+  .demo__label-long {
     display: none;
+  }
+  .demo__label-short {
+    display: inline;
   }
 
   /* vertical stepper */

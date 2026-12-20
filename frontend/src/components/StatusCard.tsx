@@ -19,13 +19,11 @@ export function StatusCard({ stage, copy, awaitingPayment, stageDates, updatedAt
 
   return (
     <section className="card status" aria-labelledby="status-title">
-      <div className="status__top">
-        <p className="eyebrow">Статус заявки</p>
-        <p className="status__updated">
-          Обновлено <time dateTime={updatedAt}>{formatDateLong(updatedAt)}</time>
-        </p>
-      </div>
+      <p className="eyebrow">Статус заявки</p>
       <h2 id="status-title" className="status__title">{copy.title}</h2>
+      <p className="status__updated">
+        Обновлено <time dateTime={updatedAt}>{formatDateLong(updatedAt)}</time>
+      </p>
 
       {copy.action && (
         <div className="action-banner" role="note">
