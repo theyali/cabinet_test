@@ -13,10 +13,13 @@ export async function loadOrder(number: string): Promise<{ order: Order; source:
   } catch {
     // network error — use static data below
   }
-  const resp = await fetch(`${import.meta.env.BASE_URL}order.json`)
-  if (!resp.ok) throw new Error(`Не удалось загрузить заявку (${resp.status})`)
-  return { order: (await resp.json()) as Order, source: 'static' }
-}
 
-const rub = new Intl.NumberFormat('ru-RU', { style: 'currency', currency: 'RUB' })
-export const formatKopecks = (k: number) => rub.format(k / 100)
+  const base = import.meta.env.BASE_URL // '/' or '/repo-name/' depending on hosting
+  const resp = await fetch(`${base}order.json`)
+  if (!resp.ok) throw new Error(`Код ответа ${resp.status}.`)
+  const order = (await resp.json()) as Order
+  if (order.invoice?.url.startsWith('/')) {
+    order.invoice = { ...order.invoice, url: base + order.invoice.url.slice(1) }
+  }
+  return { order, source: 'static' }
+}
