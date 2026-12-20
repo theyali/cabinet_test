@@ -5,6 +5,8 @@ import { defineConfig } from 'vite'
 const apiTarget = process.env.VITE_API_PROXY ?? 'http://localhost:8000'
 
 export default defineConfig({
+  // GitHub Pages serves the site from /<repo>/, so the workflow sets VITE_BASE=/cabinet_test/.
+  base: process.env.VITE_BASE ?? '/',
   plugins: [react()],
   server: {
     proxy: {
